@@ -30,7 +30,7 @@ then
 fi
 git fetch --quiet origin main
 if git rev-parse --verify --quiet "refs/heads/${branch}" >/dev/null ||
-   git ls-remote --exit-code --heads origin "${branch}" >/dev/null
+  git ls-remote --exit-code --heads origin "${branch}" >/dev/null
 then
   echo "error: branch ${branch} already exists" >&2
   exit 70
