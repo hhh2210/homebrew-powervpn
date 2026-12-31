@@ -9,7 +9,7 @@ class Powervpn < Formula
 
   bottle do
     root_url "https://github.com/hhh2210/homebrew-powervpn/releases/download/bottles"
-    sha256 arm64_sequoia: "8d910868004070b4b9c036b339f79d101bb40c83e3a16d02ecf02438218f5377"
+    sha256 arm64_sequoia: "21e7b8942cb1a822d2abe15712f860367afbb2a0bde523daffe3a13aee3f4802"
   end
 
   # Source build. swift(1) from the Command Line Tools is enough; full Xcode is
