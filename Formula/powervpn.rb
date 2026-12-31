@@ -1,8 +1,8 @@
 class Powervpn < Formula
   desc "Reach servers behind THU LeadSec PowerVPN with a patched strongSwan"
   homepage "https://github.com/hhh2210/powervpn-cli"
-  url "https://github.com/hhh2210/powervpn-cli/archive/refs/tags/v0.3.0.tar.gz"
-  sha256 "2a0ffb4e92ea7a4d587ea0bb8eeefb91030f8bfb00f345b04baa737c86b34df0"
+  url "https://github.com/hhh2210/powervpn-cli/archive/refs/tags/v0.3.1.tar.gz"
+  sha256 "0e9d3791efad6ce148ebed3f8028464e2268dcac76a167d52160c6b9e0eda56e"
   # powervpn-cli is MIT. The bundled charon runtime is strongSwan
   # (GPL-2.0-or-later) with a private copy of OpenSSL's libcrypto (Apache-2.0).
   license all_of: ["MIT", "GPL-2.0-or-later", "Apache-2.0"]
