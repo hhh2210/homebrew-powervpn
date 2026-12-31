@@ -1,7 +1,9 @@
-# homebrew-powervpn
+# homebrew-powervpn：清华 PowerVPN 的 Mac 命令行客户端
 
-[powervpn-cli](https://github.com/hhh2210/powervpn-cli) 的 Homebrew tap。用命令行连清华 LeadSec PowerVPN 后面的服务器，
-隧道由打过补丁的 strongSwan 建立，原生 arm64，**不需要安装官方 PowerVPN 客户端**。
+[powervpn-cli](https://github.com/hhh2210/powervpn-cli) 的 Homebrew tap。在 Mac 上用一条命令连清华 PowerVPN，SSH 到校内服务器。
+原生支持 Apple Silicon，**不需要安装官方 PowerVPN 客户端**。
+
+*Homebrew tap for powervpn, an unofficial command-line client for Tsinghua University's PowerVPN on Apple Silicon Macs.*
 
 ## 前置要求
 
@@ -44,9 +46,11 @@ sudo "$(brew --prefix)/bin/powervpn" native install
 ## 升级与卸载
 
 ```sh
-brew upgrade powervpn
+brew upgrade hhh2210/powervpn/powervpn
 powervpn native status
 ```
+
+请写完整名字：只写 `powervpn` 时，Homebrew 可能要过一天才看到新版本。
 
 `native status` 显示 up to date 就不用再 sudo；否则照它最后一行 `next:` 给出的命令重新安装 native 后端
 （`powervpn doctor` 也会提示）。重新安装会断开正在用的会话，下一次 `powervpn run` 会自动重连。
