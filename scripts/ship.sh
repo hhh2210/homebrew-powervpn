@@ -38,7 +38,8 @@ tarball_url="https://github.com/${cli_repo}/archive/refs/tags/${tag}.tar.gz"
 
 tap_root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd -P)
 
-fail() {
+fail()
+{
   echo "error: $*" >&2
   exit 70
 }
@@ -47,7 +48,8 @@ fail() {
 # jq expression $3 (an array of run ids, newest first) lists, then watches it
 # and fails unless it succeeds. With $4 = only, more than one candidate is an
 # error instead of taking the newest.
-watch_run() {
+watch_run()
+{
   local repo="$1" workflow="$2" ids_expr="$3" mode="${4:-newest}"
   local ids="" count=0 attempt run_id
   for attempt in $(seq 24)
@@ -74,7 +76,8 @@ watch_run() {
 # bottles release, "pinned" when it pins the version otherwise (a release PR
 # still carries the previous version's bottle block), and nothing when it
 # does not pin this version.
-formula_state() {
+formula_state()
+{
   local formula bottle_sha asset_sha
   formula=$(gh api "repos/${tap_repo}/contents/Formula/powervpn.rb?ref=$1" \
     -H 'Accept: application/vnd.github.raw')
@@ -93,7 +96,8 @@ formula_state() {
 
 # Prints the number of the open release PR from this repository's own
 # branch, or nothing; a PR from a fork never counts.
-release_pr() {
+release_pr()
+{
   local prs count
   prs=$(gh pr list --repo "${tap_repo}" --head "${branch}" --base main --state open \
     --json number,isCrossRepository \
@@ -112,7 +116,9 @@ echo "==> waiting for tap-sync CI on ${tag}"
 watch_run "${cli_repo}" tap-sync.yml \
   "[.[] | select(.event == \"push\" and .headBranch == \"${tag}\" and .headSha == \"${tag_sha}\") | .databaseId]"
 
-state=$(formula_state main)
+# Bash turns errexit off inside $(...), so each function call there turns it on
+# again: a failed GitHub query must stop the script, not read as "nothing found".
+state=$(set -e && formula_state main)
 if [[ "${state}" == pinned ]]
 then
   fail "tap main pins ${tag} without a bottle; publish it by hand (TAGGING.md step 3)"
@@ -121,7 +127,7 @@ if [[ "${state}" == bottled ]]
 then
   echo "==> tap main already ships ${tag} with a bottle"
 else
-  pr=$(release_pr)
+  pr=$(set -e && release_pr)
   if [[ -n "${pr}" ]]
   then
     echo "==> reusing open release PR #${pr}"
@@ -130,13 +136,13 @@ else
     echo "==> ${branch} is pushed without a PR; opening one"
     gh pr create --repo "${tap_repo}" --base main --head "${branch}" \
       --title "powervpn ${version}" --body "Pin the v${version} source tarball. CI builds the bottle." >/dev/null
-    pr=$(release_pr)
+    pr=$(set -e && release_pr)
   else
     "${tap_root}/scripts/release.sh" "${version}"
     # release.sh leaves this checkout on the release branch; go back so a
     # checkout that is also Homebrew's installed tap is not left on it.
     git -C "${tap_root}" switch --quiet - || fail "could not switch ${tap_root} back from ${branch}"
-    pr=$(release_pr)
+    pr=$(set -e && release_pr)
   fi
   [[ -n "${pr}" ]] || fail "no open release PR from ${branch}"
 
@@ -145,7 +151,7 @@ else
   files=$(gh pr view "${pr}" --repo "${tap_repo}" --json files --jq '[.files[].path] | join(" ")')
   [[ "${files}" == "Formula/powervpn.rb" ]] ||
     fail "PR #${pr} changes '${files}', expected only Formula/powervpn.rb"
-  pr_state=$(formula_state "${head_sha}")
+  pr_state=$(set -e && formula_state "${head_sha}")
   [[ "${pr_state}" == pinned ]] || fail "PR #${pr} does not pin ${tarball_url}"
   workdir=$(mktemp -d)
   trap 'rm -rf "${workdir}"' EXIT
@@ -176,7 +182,7 @@ else
     --json databaseId,event --jq "${new_runs} | length")
   [[ "${new_count}" -eq 1 ]] ||
     fail "${new_count} publish runs started during this publish; check them by hand"
-  state=$(formula_state main)
+  state=$(set -e && formula_state main)
   [[ "${state}" == bottled ]] ||
     fail "publish finished but tap main does not ship ${tag} with a bottle"
 fi
